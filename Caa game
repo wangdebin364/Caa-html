@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小狗吃屎游戏</title>
+<style>
+    body, html {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+    }
+    #container {
+        width: 100%;
+        height: 100%;
+        background-color: #9acd32;
+        position: relative;
+    }
+    #dog {
+        font-size: 3vw;
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+    .poop {
+        font-size: 3vw;
+        position: absolute;
+    }
+    #score {
+        position: absolute;
+        top: 1vw;
+        right: 1vw;
+        font-size: 2vw;
+    }
+    #startMessage {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 3vw;
+        text-align: center;
+    }
+</style>
+</head>
+<body>
+<div id="container">
+    <div id="dog">🐶</div>
+    <div id="score">黄子健吃屎数：<span id="scoreValue">0</span></div>
+    <div id="startMessage">请用电脑浏览器打开，使用左右方向键移动黄子健</div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var container = document.getElementById('container');
+        var dog = document.getElementById('dog');
+        var scoreValue = document.getElementById('scoreValue');
+        var startMessage = document.getElementById('startMessage');
+        var score = 0;
+        var maxWidth = container.offsetWidth - dog.offsetWidth; // 可移动的最大宽度
+
+        // 设置分数初始值
+        scoreValue.textContent = score;
+
+        // 小狗移动函数
+        function moveDog(direction) {
+            var currentLeft = parseInt(dog.style.left) || 0;
+            var newLeft = currentLeft + direction * 20; // 移动距离
+            newLeft = Math.max(0, Math.min(newLeft, maxWidth)); // 限制在容器范围内
+            dog.style.left = newLeft + 'px';
+        }
+
+        // 每隔一段时间随机生成一坨屎
+        setInterval(function() {
+            var poop = document.createElement('div');
+            poop.classList.add('poop');
+            poop.textContent = '💩'; // 使用屎的表情符号
+            poop.style.left = Math.floor(Math.random() * container.offsetWidth) + 'px';
+            container.appendChild(poop);
+
+            // 屎下落动画
+            var interval = setInterval(function() {
+                var top = parseInt(poop.style.top) || 0;
+                var newTop = top + 5; // 下落速度
+                poop.style.top = newTop + 'px';
+                
+                // 判断是否接住屎
+                if (newTop >= container.offsetHeight - dog.offsetHeight && 
+                    Math.abs(parseInt(poop.style.left) - parseInt(dog.style.left)) <= 30) {
+                    poop.remove(); // 吃掉屎
+                    score++;
+                    scoreValue.textContent = score; // 更新分数
+                    clearInterval(interval);
+                } else if (newTop >= container.offsetHeight) {
+                    poop.remove(); // 屎掉落到底部未被接住，移除屎
+                    clearInterval(interval);
+                }
+            }, 50);
+        }, 2000); // 每隔2秒生成一坨屎
+
+        // 键盘事件监听
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'ArrowLeft') {
+                moveDog(-1); // 向左移动
+            } else if (event.key === 'ArrowRight') {
+                moveDog(1); // 向右移动
+            }
+        });
+
+        // 游戏开始时隐藏提示信息
+        setTimeout(function() {
+            startMessage.style.display = 'none';
+        }, 5000); // 5秒后隐藏提示信息
+    });
+</script>
+</body>
+</html>
